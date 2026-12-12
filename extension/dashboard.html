@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MCR · Mail Control Room</title>
+  <link rel="icon" href="icons/icon32.png">
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body data-theme="dark">
+  <header class="hero">
+    <div class="hero-top">
+      <div class="title">
+        <div class="logo"><img src="icons/icon48.png" alt=""></div>
+        <div><h1>MCR <span class="h1sub">Mail Control Room</span></h1><p id="subtitle">Loading…</p></div>
+      </div>
+      <button class="pill" id="snapPill" title="Regenerate the AI brief"></button>
+      <label class="searchbox"><span id="searchIc"></span><input id="search" type="search" placeholder="Search people, subjects or status" autocomplete="off"></label>
+      <div class="clocks" id="clocks"></div>
+    </div>
+    <div class="toolbar" id="toolbar"></div>
+    <nav class="tabs" id="tabs"></nav>
+  </header>
+
+  <main id="view" class="view"></main>
+
+  <footer class="ticker"><span class="live">LIVE</span><div class="track"><div class="tick-inner" id="ticker"></div></div></footer>
+  <div id="modal" class="modal"></div>
+  <div id="toast" class="toast"></div>
+  <script type="module" src="dashboard.js"></script>
+</body>
+</html>
