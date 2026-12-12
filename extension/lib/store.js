@@ -19,6 +19,7 @@ export const DEFAULT_SETTINGS = {
   demoMode: false,
   clocks: 'Bengaluru=Asia/Kolkata, Perth=Australia/Perth',
   theme: 'dark',
+  iconOpens: 'panel',   // 'panel' (side panel widget) or 'full' (dashboard tab)
 };
 
 export async function get(key, fallback) {

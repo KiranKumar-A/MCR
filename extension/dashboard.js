@@ -41,8 +41,11 @@ const S = {
   busy: {},
 };
 
+let pendingOpen = null, pendingConnect = false;
 function parseHash() {
   const h = decodeURIComponent(location.hash.slice(1));
+  if (h.startsWith('open:')) { pendingOpen = h.slice(5); return; }
+  if (h === 'connect') { pendingConnect = true; return; }
   if (h.startsWith('status:')) { S.tab = 'status'; S.status = h.slice(7) || 'reply'; }
   else if (['dashboard', 'calendar', 'insights'].includes(h)) S.tab = h;
 }
@@ -601,6 +604,7 @@ function settingsModal() {
       <div class="grid2">${f('vipSenders', 'VIP senders → Priority', 'Emails or domains. They jump the Do-next queue.', 'textarea', 'boss@company.com\nimportantclient.com')}
       ${f('customRules', 'Custom category rules', `One per line: <code>keyword => Category</code>. Categories: ${CATEGORIES.join(', ')}`, 'textarea', 'jira => Notifications')}</div></div>
     <div class="sec"><h3>Display & sync</h3>
+      <div class="field"><label for="iconOpens">Toolbar icon opens</label><select id="iconOpens"><option value="panel" ${s.iconOpens !== 'full' ? 'selected' : ''}>Side panel widget (compact, beside any tab)</option><option value="full" ${s.iconOpens === 'full' ? 'selected' : ''}>Full control room in a tab</option></select><div class="hint">Right-click the MCR icon for the other view. Shortcuts: <kbd>Alt+Shift+M</kbd> icon action · <kbd>Alt+Shift+D</kbd> full control room.</div></div>
       <div class="grid2">${f('clocks', 'World clocks', 'Comma separated <code>Label=Time/Zone</code>, up to 3.', 'text')}${f('syncMinutes', 'Background sync (minutes)', 'Minimum 5.', 'number')}</div>
       <div class="grid2">${f('maxPerAccount', 'Emails per mailbox (full access)', '', 'number')}${f('lookbackDays', 'Look-back window (days)', '', 'number')}</div>
       <label class="check"><input type="checkbox" id="loadRemoteImages" ${s.loadRemoteImages ? 'checked' : ''}> Load remote images automatically (off blocks tracking pixels)</label>
@@ -621,6 +625,7 @@ async function saveSettingsFromForm() {
   patch.syncMinutes = Math.max(5, patch.syncMinutes);
   patch.maxPerAccount = Math.min(500, patch.maxPerAccount);
   patch.loadRemoteImages = $('#loadRemoteImages').checked;
+  patch.iconOpens = $('#iconOpens').value;
   patch.notifyHighRisk = $('#notifyHighRisk').checked;
   const bad = parseRules(patch.customRules).filter((r) => !CATEGORIES.includes(r.cat));
   if (bad.length) return toast(`Unknown category in rules: ${bad.map((b) => b.cat).join(', ')}`, true);
@@ -853,7 +858,11 @@ async function doSync(interactive = false) {
   });
 }
 
-window.addEventListener('hashchange', () => { const before = S.tab + S.status; parseHash(); if (before !== S.tab + S.status) { S.selected = null; render(); } });
+function handlePending() {
+  if (pendingOpen) { const uid = pendingOpen; pendingOpen = null; if (S.raw.some((m) => m.uid === uid)) openMessage(uid, true); }
+  if (pendingConnect) { pendingConnect = false; connectModal(); }
+}
+window.addEventListener('hashchange', () => { const before = S.tab + S.status; parseHash(); if (before !== S.tab + S.status) { S.selected = null; render(); } handlePending(); });
 store.onChange(async (ch) => { if ((ch.messages || ch.accounts || ch.events) && !Object.values(S.busy).some(Boolean)) { await reload(); render(); } });
 setInterval(renderClocks, 1000);
 setInterval(() => { if (!Object.values(S.busy).some(Boolean) && !$('#modal').classList.contains('open') && document.activeElement.tagName !== 'TEXTAREA' && document.activeElement.tagName !== 'INPUT') renderHero(derive()); }, 30000);
@@ -863,6 +872,7 @@ setInterval(() => { if (!Object.values(S.busy).some(Boolean) && !$('#modal').cla
   parseHash();
   await reload();
   render();
+  handlePending();
   const last = await store.get('lastSync', 0);
   if (S.accounts.length && !S.settings.demoMode && Date.now() - last > 5 * 60e3) await doSync(false);
   if (S.settings.anthropicKey && S.accounts.length && (!S.brief || Date.now() - S.brief.at > 6 * 36e5)) generateBrief();

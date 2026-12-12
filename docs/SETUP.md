@@ -28,14 +28,18 @@ Adds send/archive/trash in place, flags synced to the server, full bodies, sent 
 ## AI
 Settings → Anthropic API key (console.anthropic.com). Default model `claude-sonnet-5-5`; `claude-haiku-5-5` is faster and cheaper. Claude powers reply drafts (tone + your instructions), summaries, AI triage (toolbar ✦) and the daily brief. Only the emails involved are sent to the API; the key stays in this browser profile.
 
+## Side panel vs full view
+Clicking the toolbar icon opens the **side panel widget**. Right-click the icon → *Open full control room* (or <kbd>Alt+Shift+D</kbd>) for the dashboard. Change the default in Settings → *Toolbar icon opens*. Side panels need Chrome 114+ or a recent Edge.
+
 ## Shortcuts
-`1`–`4` tabs · `/` search · `j`/`k` next/prev · `r` reply · `d` done · `f` flag · `e` archive · `#` trash · `Esc` close
+`Alt+Shift+M` toolbar action (side panel) · `Alt+Shift+D` full control room · `1`–`4` tabs · `/` search · `j`/`k` next/prev · `r` reply · `d` done · `f` flag · `e` archive · `#` trash · `Esc` close
 
 ## Files (inside `extension/`)
 ```
 manifest.json               MV3 manifest
 background.js               scheduled sync, badge, risk notifications, Outlook Quick-login refresh
-dashboard.html/.css/.js     the control room UI
+dashboard.html/.css/.js     the full control room UI
+sidepanel.html/.css/.js     the side panel widget
 content/outlook.js          Quick login reader for Outlook on the web
 lib/providers/gmail-session.js    Quick login for Gmail (signed-in session feed + compose links)
 lib/providers/outlook-session.js  Quick login for Outlook (snapshot + compose deeplinks)

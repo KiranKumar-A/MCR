@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MCR</title>
+  <link rel="stylesheet" href="dashboard.css">
+  <link rel="stylesheet" href="sidepanel.css">
+</head>
+<body data-theme="dark" class="sp">
+  <header class="sp-head">
+    <div class="sp-brand">
+      <div class="logo sm"><img src="icons/icon48.png" alt=""></div>
+      <div><b>MCR</b><span id="spSync">Mail Control Room</span></div>
+    </div>
+    <div class="sp-tools" id="spTools"></div>
+  </header>
+  <div class="sp-accts" id="spAccts"></div>
+  <main class="sp-main" id="spMain"></main>
+  <footer class="sp-foot"><button class="btn primary" data-full="">Open full control room ↗</button></footer>
+  <div id="toast" class="toast"></div>
+  <script type="module" src="sidepanel.js"></script>
+</body>
+</html>

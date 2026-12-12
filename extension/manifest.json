@@ -1,10 +1,10 @@
 {
   "manifest_version": 3,
   "name": "MCR \u2013 Mail Control Room",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Mail Control Room: one AI-powered control room for all your Gmail and Outlook inboxes. Sort by what needs you, kill the clutter, catch phishing, and reply with AI.",
   "action": {
-    "default_title": "Open MCR \u2013 Mail Control Room",
+    "default_title": "MCR \u2013 Mail Control Room (right-click for full view)",
     "default_icon": {
       "16": "icons/icon16.png",
       "32": "icons/icon32.png",
@@ -26,7 +26,9 @@
     "storage",
     "unlimitedStorage",
     "alarms",
-    "notifications"
+    "notifications",
+    "sidePanel",
+    "contextMenus"
   ],
   "host_permissions": [
     "https://gmail.googleapis.com/*",
@@ -55,5 +57,22 @@
       "run_at": "document_idle"
     }
   ],
-  "short_name": "MCR"
+  "short_name": "MCR",
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Alt+Shift+M"
+      },
+      "description": "Open MCR (side panel)"
+    },
+    "open-dashboard": {
+      "suggested_key": {
+        "default": "Alt+Shift+D"
+      },
+      "description": "Open the full MCR control room"
+    }
+  }
 }

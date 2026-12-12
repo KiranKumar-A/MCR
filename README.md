@@ -9,6 +9,7 @@
 
 <p align="center">
   <a href="#-try-it-in-60-seconds">Try it in 60 seconds</a> ·
+  <a href="#-lives-beside-your-tabs">Side panel</a> ·
   <a href="#-how-mcr-removes-the-clutter">How it declutters</a> ·
   <a href="#-a-tour-of-the-control-room">Tour</a> ·
   <a href="#-connecting-your-mailboxes">Connect</a> ·
@@ -36,6 +37,19 @@ So the day goes like this: switch tabs, scan subjects, open things "just to chec
 **MCR flips the model.** Instead of showing you *mail*, it shows you *what the mail needs from you*.
 
 <p align="center"><img src="docs/assets/story.png" alt="From inbox clutter to control" width="100%"></p>
+
+---
+
+## 🧩 Lives beside your tabs
+
+Click the MCR icon and the control room docks as a **side panel widget** next to whatever you're working on. It holds the pressure gauge, the eight status tiles, your next meeting, and a **Do next** list where every card expands into quick actions: *Reply* (with an inline AI draft), *Done*, *Flag*, *Open in mail*, or *Full* to jump into the big dashboard at that exact email.
+
+<table><tr>
+<td width="68%"><img src="docs/assets/sidepanel-in-browser.png" alt="MCR side panel docked beside a web page"></td>
+<td width="32%"><img src="docs/assets/sidepanel.gif" alt="Side panel widget: expand, AI reply, risk check"></td>
+</tr></table>
+
+Want the full screen instead? **Right-click the icon → Open full control room**, press <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>D</kbd>, or set *Settings → Toolbar icon opens → Full control room*. <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd> toggles the panel.
 
 ---
 
@@ -74,7 +88,7 @@ The **Unsubscribe manager** groups every newsletter and promotion sender by volu
 | <img src="docs/assets/mail-by-status.png" alt="Mail by status"> **Mail by status**: triage lists and a reader with AI drafts | <img src="docs/assets/calendar.png" alt="Calendar"> **Calendar**: 7-day agenda, clash detection, meeting load |
 | <img src="docs/assets/insights.png" alt="Insights"> **Insights**: mail flow, reply time, what fills your inbox | <img src="docs/assets/light.png" alt="Light theme"> **Light theme**, privacy blur for screen sharing, full screen |
 
-**Also included:** world clocks for distributed teams · a live ticker of new mail, next meeting and replies owed · VIP senders and custom `keyword => Category` rules · desktop alerts for new high-risk mail · a toolbar badge with your reply count · keyboard shortcuts (`1–4`, `j/k`, `r`, `d`, `f`, `e`, `/`).
+**Also included:** a side panel widget beside any tab · world clocks for distributed teams · a live ticker of new mail, next meeting and replies owed · VIP senders and custom `keyword => Category` rules · desktop alerts for new high-risk mail · a toolbar badge with your reply count · keyboard shortcuts (`1–4`, `j/k`, `r`, `d`, `f`, `e`, `/`).
 
 ---
 
@@ -83,7 +97,8 @@ The **Unsubscribe manager** groups every newsletter and promotion sender by volu
 1. **Download** this repo (green **Code** button → *Download ZIP*) and unzip it, or `git clone https://github.com/KiranKumar-A/MCR.git`
 2. Open `chrome://extensions` (or `edge://extensions`) and switch on **Developer mode**
 3. Click **Load unpacked** and select the **`extension`** folder
-4. Click the MCR icon in the toolbar → **Try demo data**
+4. Click the MCR icon in the toolbar → the side panel opens → **Try demo data**
+5. Hit **Open full control room ↗** (or right-click the icon) for the full dashboard
 
 Demo mode uses realistic sample mail, works offline, and sends nothing. AI drafts and summaries are simulated until you add an API key.
 
@@ -133,7 +148,7 @@ flowchart LR
     C[Classifier<br/>categories + needs-reply]
     R[Risk engine<br/>SPF/DKIM/DMARC, look-alikes, fraud cues]
     S[Status model<br/>Do next · pressure · waiting-on]
-    UI[Control room UI<br/>Dashboard · Mail · Calendar · Insights]
+    UI[Control room UI<br/>Side panel widget · Dashboard · Mail · Calendar · Insights]
   end
   AI[(Claude API<br/>your key, opt-in)]
   G1 & O1 & G2 & O2 --> E --> C --> R --> S --> UI
@@ -146,7 +161,8 @@ Plain JavaScript, Manifest V3, no build step and no dependencies. Read it, fork 
 extension/
   manifest.json            MV3 manifest
   background.js            scheduled sync, badge, risk notifications
-  dashboard.html|css|js    the control room UI
+  dashboard.html|css|js    the full control room UI
+  sidepanel.html|css|js    the compact side panel widget
   content/outlook.js       Outlook-on-the-web Quick login reader
   lib/engine.js            sync + actions for both connection modes, demo mode
   lib/status.js            status model, Do next, pressure score, daily brief rules

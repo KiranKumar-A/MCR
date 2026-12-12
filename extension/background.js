@@ -4,11 +4,30 @@ import { annotate } from './lib/status.js';
 
 const DASHBOARD = chrome.runtime.getURL('dashboard.html');
 
-chrome.action.onClicked.addListener(async () => {
+async function openDashboard() {
   const [tab] = await chrome.tabs.query({ url: DASHBOARD + '*' });
   if (tab) { await chrome.tabs.update(tab.id, { active: true }); await chrome.windows.update(tab.windowId, { focused: true }); }
   else chrome.tabs.create({ url: DASHBOARD });
+}
+
+// Toolbar icon: side panel widget by default, or the full dashboard (Settings → Toolbar icon opens).
+async function applyIconBehavior() {
+  const s = await getSettings();
+  await chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: s.iconOpens !== 'full' }).catch(() => {});
+}
+chrome.action.onClicked.addListener(openDashboard); // fires only when the side panel isn't bound to the icon
+
+function setupMenus() {
+  chrome.contextMenus.removeAll(() => {
+    chrome.contextMenus.create({ id: 'mcr-full', title: 'Open full control room', contexts: ['action'] });
+    chrome.contextMenus.create({ id: 'mcr-panel', title: 'Open side panel widget', contexts: ['action'] });
+  });
+}
+chrome.contextMenus.onClicked.addListener((info, tab) => {
+  if (info.menuItemId === 'mcr-full') openDashboard();
+  if (info.menuItemId === 'mcr-panel' && tab?.windowId) chrome.sidePanel.open({ windowId: tab.windowId });
 });
+chrome.commands.onCommand.addListener((cmd) => { if (cmd === 'open-dashboard') openDashboard(); });
 
 async function schedule() {
   const s = await getSettings();
@@ -16,12 +35,12 @@ async function schedule() {
   chrome.alarms.create('sync', { periodInMinutes: Math.max(5, Number(s.syncMinutes) || 10) });
 }
 
-chrome.runtime.onInstalled.addListener(() => { schedule(); updateBadge(); });
-chrome.runtime.onStartup.addListener(() => { schedule(); updateBadge(); });
+chrome.runtime.onInstalled.addListener(() => { schedule(); updateBadge(); applyIconBehavior(); setupMenus(); });
+chrome.runtime.onStartup.addListener(() => { schedule(); updateBadge(); applyIconBehavior(); });
 
 let owaTimer;
 chrome.storage.onChanged.addListener((changes) => {
-  if (changes.settings) schedule();
+  if (changes.settings) { schedule(); applyIconBehavior(); }
   if (changes.messages) updateBadge();
   if (changes.owaSnap) { clearTimeout(owaTimer); owaTimer = setTimeout(() => syncOutlookSessions().catch(() => {}), 2000); }
 });
